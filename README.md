@@ -156,28 +156,7 @@ The recovered image undergoes additional enhancement operations:
           Enhanced Image
 ```
 
-## 📂 Project Structure
 
-```text
-Underwater-Image-Enhancement/
-│
-├── underwater_enhance_pro.py
-│
-├── input/
-│   └── underwater_image.jpg
-│
-├── output/
-│   └── enhanced_image.jpg
-│
-├── depth_map.jpg
-│
-├── notebooks/
-│   └── underwaterimgproject.ipynb
-│
-└── README.md
-```
-
-*The structure above is a suggested organization; adjust filenames and folders to match your repository.*
 
 ## 💻 Installation
 
@@ -228,14 +207,6 @@ The pipeline aims to improve:
 - Overall visual quality of underwater images.
 
 Add your original and enhanced image comparisons below.
-
-### Before Enhancement
-
-![Original Underwater Image](images/before.png)
-
-### After Enhancement
-
-![Enhanced Underwater Image](images/after.png)
 
 ## ⚠️ Limitations
 
