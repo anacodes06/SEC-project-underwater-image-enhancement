@@ -67,6 +67,27 @@ Python, OpenCV, NumPy, SciPy, Matplotlib
 - Evaluate on a paired dataset such as UIEB.
 - Compare against deep learning methods.
 
+## 📚 References
+
+The backscatter step is a simplified adaptation of Sea-thru: it splits the image
+into 10 depth bins, takes the darkest 1% in each, and fits an exponential curve.
+
+Unlike Sea-thru, this project estimates depth from colour instead of using measured
+range maps, treats each colour channel separately, omits the residual term, and does
+not estimate range-dependent attenuation coefficients. Strongly tinted images skip
+the backscatter step.
+
+- D. Akkaynak and T. Treibitz, "Sea-thru: A Method for Removing Water From
+  Underwater Images," Proc. IEEE/CVF CVPR, 2019, pp. 1682–1691.
+- C. O. Ancuti, C. Ancuti, C. De Vleeschouwer and P. Bekaert, "Color Balance and
+  Fusion for Underwater Image Enhancement," IEEE Trans. Image Processing,
+  27(1):379–393, 2018. (Basis for the red channel compensation.)
+- K. Panetta, C. Gao and S. Agaian, "Human-Visual-System-Inspired Underwater
+  Image Quality Measures," IEEE J. Oceanic Engineering, 2016. (UIQM)
+- M. Yang and A. Sowmya, "An Underwater Color Image Quality Evaluation Metric,"
+  IEEE Trans. Image Processing, 2015. (UCIQE)
+  
+
 ## 👩‍💻 Author
 
 **Ananya Gore**
