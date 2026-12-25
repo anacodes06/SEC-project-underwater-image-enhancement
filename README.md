@@ -1,233 +1,72 @@
-# 🌊 Underwater Image Enhancement and Restoration
+# 🌊 Underwater Image Enhancement
 
-## 📌 Project Overview
+## 📌 Overview
 
-Underwater images often suffer from poor visibility, color distortion, reduced contrast, and loss of fine details due to light absorption and scattering by water particles.
-
-This project implements a Python-based **Underwater Image Enhancement and Restoration Pipeline** that aims to improve image visibility, restore natural colors, and enhance local contrast using depth-aware image processing techniques.
-
-The pipeline combines depth estimation, backscatter removal, attenuation estimation, radiance recovery, and post-processing techniques to produce enhanced underwater images.
-
-## 🎯 Objectives
-
-- Reduce the effects of underwater backscatter.
-- Estimate scene depth for depth-aware restoration.
-- Recover original scene colors by compensating for light attenuation.
-- Improve image contrast and brightness.
-- Enhance visibility and preserve underwater image details.
-
-## 🛠️ Technologies Used
-
-| Technology | Application |
-|---|---|
-| Python | Core programming |
-| OpenCV | Image processing and enhancement |
-| NumPy | Numerical computations |
-| SciPy | Nonlinear curve fitting |
-| Matplotlib | Image visualization |
-| MiDaS | Monocular depth estimation |
+Water absorbs red light first and scatters light, which leaves underwater photographs tinted and low in contrast. This project is a Python image processing pipeline that adapts its corrections to how much red an image has lost.
 
 ## ⚙️ Methodology
 
-The project follows a multi-stage image restoration pipeline.
+The image is loaded with OpenCV, converted to RGB and scaled to [0, 1]. A **cast strength** between 0 and 1 is computed from the ratio of red to the stronger of green and blue.
 
-### 1. Image Acquisition and Preprocessing
+**Strongly tinted images (cast strength above 0)**
+1. Red channel compensation using the green channel.
+2. Limited gray-world white balancing.
+3. A shared contrast stretch across all channels.
+4. CLAHE on the lightness channel.
 
-- Load underwater images using OpenCV.
-- Convert BGR images to RGB format.
-- Normalize pixel intensities to the range [0, 1].
-
-### 2. Depth Estimation
-
-Depth information is used to estimate the distance of scene objects from the camera.
-
-The project supports:
-- MiDaS-based monocular depth estimation.
-- A lightweight depth proxy for cases where a pretrained model is not used.
-
-### 3. Backscatter Estimation and Removal
-
-Backscatter occurs when light is scattered by suspended particles and reaches the camera without reflecting from the objects.
-
-The backscatter component is estimated using an exponential model:
-
-\[
-B(z)=B_{\infty}(1-e^{-\beta z})
-\]
-
-Where:
-- \(B(z)\): Estimated backscatter at depth \(z\).
-- \(B_{\infty}\): Maximum backscatter intensity.
-- \(\beta\): Backscatter model coefficient.
-- \(z\): Scene depth.
-
-Depth-based pixel grouping and percentile estimation are used to obtain fitting samples. Nonlinear curve fitting estimates the model parameters for individual RGB channels.
-
-The estimated backscatter is subtracted from the input image:
-
-\[
-D=I-B
-\]
-
-### 4. Local Illumination Estimation
-
-Local illumination is estimated using Gaussian smoothing to obtain a spatially varying illumination approximation.
-
-This helps in estimating the direct-light component used during attenuation estimation.
-
-### 5. Attenuation Estimation
-
-Light intensity decreases as it travels through water due to absorption and scattering.
-
-The attenuation coefficient is estimated using the direct signal, local illumination, and depth information.
-
-\[
-\beta=-\frac{\ln(D/E)}{z}
-\]
-
-Where:
-- \(D\): Direct signal.
-- \(E\): Estimated local illumination.
-- \(z\): Scene depth.
-
-### 6. Scene Radiance Recovery
-
-The original scene radiance is approximated by compensating for attenuation:
-
-\[
-J=D \times e^{\beta z}
-\]
-
-This helps recover image information lost during underwater light transmission.
-
-### 7. Image Enhancement and Post-processing
-
-The recovered image undergoes additional enhancement operations:
-
-**Gray-World White Balancing**
-- Corrects underwater color casts.
-- Balances the average RGB channel intensities.
-
-**CLAHE (Contrast Limited Adaptive Histogram Equalization)**
-- Enhances local image contrast.
-- Improves visibility of underwater details.
-- Limits excessive contrast amplification.
-
-**Gamma Correction**
-- Adjusts image brightness using a nonlinear power-law transformation.
-- Improves visibility in darker regions.
-
-## 🔄 Overall Pipeline
-
-```text
-       Input Underwater Image
-                 |
-                 v
-       Image Preprocessing
-                 |
-                 v
-          Depth Estimation
-                 |
-                 v
-        Backscatter Estimation
-                 |
-                 v
-         Backscatter Removal
-                 |
-                 v
-      Local Illumination Estimation
-                 |
-                 v
-         Attenuation Estimation
-                 |
-                 v
-       Scene Radiance Recovery
-                 |
-                 v
-         Gray-World White Balance
-                 |
-                 v
-                 CLAHE
-                 |
-                 v
-          Gamma Correction
-                 |
-                 v
-          Enhanced Image
-```
-
-
-
-## 💻 Installation
-
-Clone the repository:
-
-```bash
-git clone <YOUR_REPOSITORY_URL>
-cd Underwater-Image-Enhancement
-```
-
-Install the required dependencies:
-
-```bash
-pip install numpy opencv-python scipy matplotlib pillow
-```
-
-For optional MiDaS-based depth estimation, install a compatible PyTorch version.
-
-## ▶️ Execution
-
-### Without MiDaS
-
-```bash
-python underwater_enhance_pro.py \
-    --input input/underwater_image.jpg \
-    --output output/enhanced_image.jpg \
-    --visualize
-```
-
-### With MiDaS
-
-```bash
-python underwater_enhance_pro.py \
-    --input input/underwater_image.jpg \
-    --output output/enhanced_image.jpg \
-    --use-depth \
-    --visualize
-```
-
-Note: MiDaS may require an internet connection to download pretrained model files on the first run.
+**Other images (cast strength of 0)**
+1. Relative depth estimate from colour-channel differences.
+2. Backscatter reduction, fitting `B(z) = B∞ (1 − e^(−βz))` per channel with SciPy.
+3. Small depth-dependent boost to the red and green channels.
+4. Limited gray-world white balancing.
+5. CLAHE on the lightness channel.
 
 ## 📊 Results
 
-The pipeline aims to improve:
-- Underwater color balance.
-- Image contrast and brightness.
-- Visibility of objects and background details.
-- Overall visual quality of underwater images.
+Average scores on a sample of 20 images (higher is usually better):
 
-Add your original and enhanced image comparisons below.
+| Metric | Original | Enhanced | Images improved |
+|---|---|---|---|
+| UIQM | 2.798 | 3.073 | 16 of 20 |
+| UCIQE | 0.346 | 0.337 | 8 of 20 |
+
+UIQM improved on most images, while UCIQE dropped slightly. The gains depend on the input image. These scores come from the implementation in the notebook and should not be compared directly with published values.
+
+## 🛠️ Technologies
+
+Python, OpenCV, NumPy, SciPy, Matplotlib
+
+## ▶️ How to Run
+
+1. Install the dependencies:
+
+   ```bash
+   pip install numpy opencv-python scipy matplotlib kagglehub
+   ```
+
+2. Open `underwater_image_processing.ipynb` in Jupyter or Google Colab.
+3. Get the [Sea Animals Image Dataset](https://www.kaggle.com/datasets/vencerlanz09/sea-animals-image-dataste):
+
+   ```python
+   import kagglehub
+   path = kagglehub.dataset_download("vencerlanz09/sea-animals-image-dataste")
+   ```
+
+4. Set `DATASET = path` and `CATEGORY` to a folder name, then run the cells in order.
 
 ## ⚠️ Limitations
 
-- Monocular depth estimation provides relative depth rather than guaranteed metric depth.
-- The depth proxy is heuristic and does not represent physically accurate scene geometry.
-- Backscatter estimation relies on assumptions about the darkest pixels at different depths.
-- Attenuation and illumination estimates may be sensitive to depth-map quality and scene lighting.
-- Results may vary depending on water conditions, image quality, and scene characteristics.
+- The depth estimate is based on colour, not distance, so brightly coloured objects can be placed wrongly.
+- Open water can turn grey or pick up a faint pink tint after strong correction.
+- Bright areas such as white coral can look close to washed out.
+- There are no reference images, so PSNR and SSIM were not measured.
 
 ## 🚀 Future Improvements
 
-- Improve depth estimation using more accurate depth models.
-- Implement more robust physical parameter estimation.
-- Incorporate underwater datasets for quantitative evaluation.
-- Compare results using PSNR, SSIM, and underwater image quality metrics.
-- Explore deep-learning-based underwater image enhancement.
-- Optimize the pipeline for real-time underwater image processing.
+- Use a learned depth model.
+- Evaluate on a paired dataset such as UIEB.
+- Compare against deep learning methods.
 
 ## 👩‍💻 Author
 
 **Ananya Gore**
-
-Underwater Image Processing | Computer Vision | Python
-
